@@ -1,0 +1,9 @@
+torch>=2.1
+torchvision>=0.16
+numpy
+scikit-learn
+pillow
+# only for extracting features from the respective checkpoint sources
+timm>=1.0.10
+transformers>=4.40
+robustbench
