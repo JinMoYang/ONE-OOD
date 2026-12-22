@@ -17,9 +17,24 @@ S(z) = logsumexp_c( kappa_l * l_c(z) - kappa_m * (x - mu_c)^T P (x - mu_c) ),   
 ```
 
 The class centers are sample means shrunk toward priors derived from the classifier weights, the shared covariance is
-regularized according to the number of available samples, and the two scales are fitted on the ID labels.
+regularized according to the number of available samples, and the two evidence scales are fitted on the ID labels.
 On nine benchmark settings and 30 public ImageNet checkpoints, ONE has the smallest maximum regret among the 25
 evaluated scores (4.4 and 6.7 AUROC points) and the highest mean AUROC (86.9 and 85.6).
+
+## Quick start
+
+```python
+from method import ONE
+scorer = ONE().fit(train_features, train_logits, train_labels, W, b)
+scores = scorer.score(features, logits)          # larger = more ID-like
+```
+
+`train_features` (N, D) are the penultimate features (the input of the final linear layer) of the labeled ID calibration
+set, `train_logits` (N, C) and `train_labels` (N,) the corresponding logits and labels, and `W` (C, D) and `b` (C,) the
+weight and bias of the final linear layer, so that `logits = features @ W.T + b`. To reproduce the paper's evaluation,
+see [Reproducing the paper](#reproducing-the-paper).
+
+## Files
 
 | File | Content |
 |---|---|
@@ -45,7 +60,7 @@ official releases.
 Datasets follow the OpenOOD v1.5 benchmark organization (image folders). The ID training and test splits are read as
 ImageFolder directories; each OOD set is a directory of images.
 
-## Usage
+## Reproducing the paper
 
 **1. Extract features** for one checkpoint (identifiers are listed in `checkpoints.py`):
 
@@ -64,14 +79,6 @@ For CIFAR checkpoints use `--id cifar10` or `--id cifar100`, `--source openood -
 
 ```bash
 python evaluate.py --features features/imagenet_resnet50
-```
-
-**3. Use the score directly:**
-
-```python
-from method import ONE
-scorer = ONE().fit(train_features, train_logits, train_labels, W, b)
-scores = scorer.score(features, logits)          # larger = more ID-like
 ```
 
 ## Protocol details

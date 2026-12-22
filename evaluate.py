@@ -10,7 +10,7 @@ import torch
 
 from baselines import Baselines
 from checkpoints import OOD_SETS
-from method import ClassAlignedScorer
+from method import ONE
 from metrics import auroc, fpr95
 
 
@@ -33,12 +33,12 @@ def main():
     ood = OOD_SETS[args.id or {10: "cifar10", 100: "cifar100", 1000: "imagenet"}[W.shape[0]]]
     print(f"calibration samples: {len(y)}, classes: {W.shape[0]}, feature dim: {W.shape[1]}")
 
-    ours = ClassAlignedScorer(args.device).fit(z, logits, y, W, b)
+    one = ONE(args.device).fit(z, logits, y, W, b)
     refs = Baselines(args.device).fit(z, logits, y)
 
     def all_scores(split):
         f, l, _ = load(os.path.join(args.features, f"{split}.pt"))
-        return {"ONE": ours.score(f, l), **refs.score(f, l)}
+        return {"ONE": one.score(f, l), **refs.score(f, l)}
 
     id_scores = all_scores("test")
     per_ood = {}
@@ -54,7 +54,7 @@ def main():
         print(f"{m:10s}" + "".join(f"{summary[g][m]['auroc']:12.2f}{summary[g][m]['fpr95']:12.2f}" for g in groups))
     if args.out:
         with open(args.out, "w") as f:
-            json.dump({"summary": summary, "per_ood": per_ood, "fit": ours.info}, f, indent=1)
+            json.dump({"summary": summary, "per_ood": per_ood, "fit": one.info}, f, indent=1)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
 
 The classifier stays frozen. From labeled ID calibration data we estimate unit class centers (sample means shrunk toward
 priors built from the classifier rows), a shared covariance regularized by the number of available samples, and one
-temperature for each of the two evidence terms. The score pools the two terms class by class:
+evidence scale for each of the two evidence terms. The score pools the two terms class by class:
 
     S(z) = logsumexp_c( kappa_l * l_c(z) - kappa_m * (x - mu_c)^T P (x - mu_c) ),   x = z / ||z||.
 """
@@ -13,10 +13,10 @@ import torch
 import torch.nn.functional as F
 
 CHUNK = 65536          # rows per step when accumulating statistics
-KAPPA_ROWS = 100_000   # temperatures are fitted on at most this many calibration samples
+KAPPA_ROWS = 100_000   # evidence scales are fitted on at most this many calibration samples
 
 
-def fit_temperature(E, y, steps=300, lr=0.1):
+def fit_evidence_scale(E, y, steps=300, lr=0.1):
     """Scale kappa maximizing the likelihood of the ID labels under softmax(kappa * E) (Appendix B)."""
     sd = float(E.std())
     if not sd > 0:
@@ -43,7 +43,8 @@ class ClassAlignedScorer:
         self.seed = seed
 
     def fit(self, z, logits, y, W, b):
-        """z: (N, D) features, logits: (N, C), y: (N,) labels, (W, b): the classifier head, logits = z W^T + b."""
+        """z: (N, D) features, logits: (N, C), y: (N,) labels, (W, b): the classifier head, logits = z W^T + b.
+        Only W is used (for the class-center priors); b is accepted so the head can be passed as is."""
         dev = self.device
         W = W.to(dev).float()
         N, D = z.shape
@@ -106,15 +107,15 @@ class ClassAlignedScorer:
         self.muP = mu @ self.P
         self.muPmu = (self.muP * mu).sum(1)
 
-        # One temperature per evidence term, fitted separately on all (or a random 100k of) calibration samples.
+        # One evidence scale per evidence term, fitted separately on all (or a random 100k of) calibration samples.
         rows = torch.arange(N)
         if N > KAPPA_ROWS:
             rows = torch.randperm(N, generator=torch.Generator().manual_seed(self.seed))[:KAPPA_ROWS]
         l_ev, f_ev = self._evidence(z[rows], logits[rows])
         yk = y[rows].to(dev)
         with torch.enable_grad():
-            self.kappa_l = fit_temperature(l_ev, yk)
-            self.kappa_m = fit_temperature(f_ev, yk)
+            self.kappa_l = fit_evidence_scale(l_ev, yk)
+            self.kappa_m = fit_evidence_scale(f_ev, yk)
 
         self.info = dict(n_train=N, n_correct=n, observed_classes=float(observed.sum()), alpha=alpha,
                          n0=n0, n_eff=n_eff, lam=lam, kappa_l=self.kappa_l, kappa_m=self.kappa_m)
