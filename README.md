@@ -18,8 +18,8 @@ S(z) = logsumexp_c( kappa_l * l_c(z) - kappa_m * (x - mu_c)^T P (x - mu_c) ),   
 
 The class centers are sample means shrunk toward priors derived from the classifier weights, the shared covariance is
 regularized according to the number of available samples, and the two evidence scales are fitted on the ID labels.
-On nine benchmark settings and 30 public ImageNet checkpoints, ONE has the smallest maximum regret among the 25
-evaluated scores (4.4 and 6.7 AUROC points) and the highest mean AUROC (86.9 and 85.6).
+In the paper, on nine benchmark settings and 30 public ImageNet checkpoints, ONE has the smallest maximum regret among
+the 25 evaluated scores (4.4 and 6.7 AUROC points) and the highest mean AUROC (86.9 and 85.6).
 
 ## Quick start
 
@@ -53,9 +53,9 @@ see [Reproducing the paper](#reproducing-the-paper).
 pip install -r requirements.txt
 ```
 
-A GPU is recommended; everything also runs on CPU. The public checkpoints are downloaded by timm, torchvision, and
-Hugging Face on first use. The OpenOOD v1.5 CIFAR ResNet-18 checkpoints and the RobustBench WRN-40-2 are obtained from their
-official releases.
+The public ImageNet checkpoints are downloaded by timm, torchvision, and Hugging Face on first use. The CIFAR ResNet-18
+checkpoints and the datasets are from [OpenOOD v1.5](https://github.com/Jingkang50/OpenOOD), and the WRN-40-2 from
+[RobustBench](https://github.com/RobustBench/robustbench).
 
 Datasets follow the OpenOOD v1.5 benchmark organization (image folders). The ID training and test splits are read as
 ImageFolder directories; each OOD set is a directory of images.
