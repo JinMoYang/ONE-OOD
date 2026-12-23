@@ -1,10 +1,12 @@
 # ONE: One Score for All
 
 [![ICLR 2027](https://img.shields.io/badge/ICLR-2027-4b44ce.svg)](https://openreview.net/forum?id=TdowtEYAl1)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.36340-b31b1b.svg)](https://arxiv.org/abs/2612.36340)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.1-ee4c2c.svg)](https://pytorch.org)
 
-Official code for **One Score for All: Robust OOD Detection across Pretrained Classifiers** (ICLR 2027).
+Official code for **One Score for All: Robust OOD Detection across Pretrained Classifiers** (ICLR 2027,
+[arXiv:2612.36340](https://arxiv.org/abs/2612.36340)).
 
 Jin Mo Yang, Wooseok Lee, Hyung-Sin Kim, Saewoong Bahk
 
@@ -102,7 +104,9 @@ python evaluate.py --features features/imagenet_resnet50
   title     = {One Score for All: Robust {OOD} Detection across Pretrained Classifiers},
   author    = {Yang, Jin Mo and Lee, Wooseok and Kim, Hyung-Sin and Bahk, Saewoong},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2027}
+  year      = {2027},
+  eprint    = {2612.36340},
+  archivePrefix = {arXiv}
 }
 ```
 
